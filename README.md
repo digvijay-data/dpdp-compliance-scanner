@@ -104,7 +104,7 @@ SwasthCart Retail Pvt Ltd: 22 stores scanned in 0.19s, 17 hold personal data
 gap: 20  needs evidence: 1  pass: 3  not applicable: 2
 
   [critical] SEC-1  6 columns hold high-risk identifiers without masking, hashing or encryption  (s.8(5), r.6(1)(a))
-  [critical] CHD-1  13 of 13 people under 18 have no recorded parental consent  (s.9(1), r.10)
+  [critical] CHD-1  18 of 18 people under 18 have no recorded parental consent  (s.9(1), r.10)
   [critical] CON-2  18 people withdrew consent and their data is still held  (s.6(6), s.8(7))
   ...
 wrote report.html, report.json, data_map.xlsx, draft_notice.md to out
