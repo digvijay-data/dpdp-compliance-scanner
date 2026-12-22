@@ -1,0 +1,280 @@
+{
+ "text": {
+  "dev": {
+   "overall": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "tp": 400,
+    "fp": 0,
+    "fn": 0
+   },
+   "by_type": {
+    "AADHAAR": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "ADDRESS": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "BANK_ACCOUNT": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "CARD": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "DOB": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "EMAIL": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "HEALTH": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "IP": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "NAME": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 100,
+     "fp": 0,
+     "fn": 0
+    },
+    "PAN": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "PHONE": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 50,
+     "fp": 0,
+     "fn": 0
+    },
+    "UPI": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    }
+   }
+  },
+  "heldout": {
+   "overall": {
+    "precision": 0.908,
+    "recall": 0.833,
+    "f1": 0.869,
+    "tp": 562,
+    "fp": 57,
+    "fn": 113
+   },
+   "by_type": {
+    "AADHAAR": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 50,
+     "fp": 0,
+     "fn": 0
+    },
+    "ABHA": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "ADDRESS": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "BANK_ACCOUNT": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "DOB": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "DRIVING_LICENCE": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "EMAIL": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "GSTIN": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "HEALTH": {
+     "precision": 0.5,
+     "recall": 1.0,
+     "f1": 0.667,
+     "tp": 25,
+     "fp": 25,
+     "fn": 0
+    },
+    "NAME": {
+     "precision": 0.836,
+     "recall": 0.56,
+     "f1": 0.671,
+     "tp": 112,
+     "fp": 22,
+     "fn": 88
+    },
+    "PASSPORT": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "PHONE": {
+     "precision": 0.909,
+     "recall": 0.8,
+     "f1": 0.851,
+     "tp": 100,
+     "fp": 10,
+     "fn": 25
+    },
+    "UAN": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "VEHICLE": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    },
+    "VOTER_ID": {
+     "precision": 1.0,
+     "recall": 1.0,
+     "f1": 1.0,
+     "tp": 25,
+     "fp": 0,
+     "fn": 0
+    }
+   }
+  },
+  "heldout_same_types": {
+   "dpdpscan": {
+    "precision": 0.952,
+    "recall": 0.889,
+    "f1": 0.92,
+    "tp": 200,
+    "fp": 10,
+    "fn": 25
+   },
+   "regex_only": {
+    "precision": 0.305,
+    "recall": 0.556,
+    "f1": 0.394,
+    "tp": 125,
+    "fp": 285,
+    "fn": 100
+   }
+  }
+ },
+ "columns": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "tp": 300,
+  "fp": 0,
+  "fn": 0
+ },
+ "gaps": {
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "tp": 100,
+  "fp": 0,
+  "fn": 0
+ },
+ "row_counts_correct": "10/10",
+ "errors": []
+}

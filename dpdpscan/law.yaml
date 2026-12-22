@@ -1,0 +1,79 @@
+# What the gap rules cite. Summaries are ours, not the statutory text: read the source before relying on one.
+verified_on: 2026-12-22
+act:
+  name: Digital Personal Data Protection Act, 2023 (No. 22 of 2023)
+  source: https://www.indiacode.nic.in/bitstream/123456789/22037/1/a2023-22.pdf
+rules:
+  name: Digital Personal Data Protection Rules, 2025, G.S.R. 846(E), 13 November 2025
+  source: https://www.meity.gov.in/static/uploads/2025/11/53450e6e5dc0bfa85ebd78686cadad39.pdf
+
+commencement:
+  - date: 2025-11-13
+    what: Definitions, Data Protection Board and rule-making powers (Rules 1, 2 and 17 to 21)
+  - date: 2026-11-13
+    what: Consent Manager registration (s.6(9), s.27(1)(d), Rule 4)
+  - date: 2027-05-13
+    what: Notice, consent, security, breach, erasure, children, rights and penalties (s.3 to 17, s.28 to 44, Rules 3, 5 to 16, 22, 23)
+    main: true
+
+notes:
+  - Commencement periods run from Gazette publication under G.S.R. 843(E) (Act) and Rule 1 (Rules). The calendar dates above
+    are computed as one year and eighteen months from 13 November 2025. The Rules were read at the source; the section list in
+    G.S.R. 843(E) was checked through secondary sources.
+  - A January 2026 press report said MeitY had proposed a 12-month window for Significant Data Fiduciaries. No notification
+    making that change was found on the verification date. Check the Gazette before planning around either date.
+  - S.O. 5458(E), the Removal of Difficulties Order of October 2026, corrected wording in s.9(1) and s.10(2)(c)(ii). It was
+    checked through secondary sources only.
+  - Until s.44(2) commences, the SPDI Rules 2011 under s.43A of the IT Act still apply to sensitive personal data.
+
+penalties: # the Schedule to the Act, read with s.33. Ceilings, not expected fines.
+  security: {row: 1, crore: 250, for: failure to take reasonable security safeguards (s.8(5))}
+  breach: {row: 2, crore: 200, for: failure to notify the Board or affected people of a breach (s.8(6))}
+  children: {row: 3, crore: 200, for: breach of the additional obligations for children (s.9)}
+  sdf: {row: 4, crore: 150, for: breach of Significant Data Fiduciary obligations (s.10)}
+  other: {row: 7, crore: 50, for: breach of any other provision of the Act or Rules}
+
+provisions:
+  s.4: Personal data may be processed only for a lawful purpose, with consent or for a listed legitimate use
+  s.5: A consent request must come with a notice of the data, the purpose, how to use rights and how to complain
+  s.6(1): Consent must be free, specific, informed, unconditional and unambiguous, and limited to the data necessary
+  s.6(4): Withdrawing consent must be as easy as giving it
+  s.6(6): After withdrawal the fiduciary must stop processing within a reasonable time
+  s.7: Legitimate uses that do not need consent
+  s.8(2): A processor may be engaged only under a valid contract
+  s.8(3): Data used for decisions or shared onward must be complete, accurate and consistent
+  s.8(5): Reasonable security safeguards to prevent a personal data breach
+  s.8(6): Intimate the Board and each affected person of a breach
+  s.8(7): Erase data when consent is withdrawn or the purpose is served, unless law requires keeping it
+  s.8(9): Publish the contact of a person who can answer questions about processing
+  s.8(10): Provide an effective grievance mechanism
+  s.9(1): Verifiable consent of the parent before processing a child's data
+  s.9(3): No tracking, behavioural monitoring or targeted advertising directed at children
+  s.10: Additional obligations of Significant Data Fiduciaries
+  s.11: Right to access a summary of personal data and who it was shared with
+  s.12: Right to correction, completion, updating and erasure
+  s.13: Right to grievance redressal
+  s.14: Right to nominate
+  s.16: The Central Government may restrict transfers to notified countries
+  r.3(b): The notice must itemise the personal data and state the specified purpose
+  r.3(c): The notice must link to ways to withdraw consent, use rights and complain to the Board
+  r.6(1)(a): Encryption, obfuscation, masking or virtual tokens
+  r.6(1)(b): Access control on the computer resources used
+  r.6(1)(c): Logs, monitoring and review to detect unauthorised access
+  r.6(1)(d): Continued processing if data is lost, for example through backups
+  r.6(1)(e): Keep logs and relevant personal data for one year
+  r.6(1)(f): Security provisions in the contract with each processor
+  r.7: Tell affected people and the Board without delay, with a detailed report to the Board within 72 hours
+  r.8(1): Third Schedule classes must erase after three years of inactivity
+  r.8(2): Tell the person at least 48 hours before that erasure
+  r.8(3): Keep personal data, traffic data and logs for at least one year for Seventh Schedule purposes
+  r.9: Publish the contact prominently and in every reply to a rights request
+  r.10: Due diligence that the person giving a child's consent is an identifiable adult
+  r.13: Yearly impact assessment and audit, algorithm checks and any data localisation order
+  r.14: Publish how to exercise rights and answer grievances within ninety days
+  r.15: Transfers outside India are allowed subject to government orders
+
+third_schedule: # rule 8(1): class -> registered users in India that bring it in
+  ecommerce: 20000000
+  gaming: 5000000
+  social_media: 20000000

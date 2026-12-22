@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12", "3.13"]
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: scratch
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y tesseract-ocr
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: pytest -q
+        env:
+          DPDPSCAN_TEST_PG: postgresql+psycopg://postgres:test@localhost:5432/scratch
+      - name: Accuracy gate
+        run: python eval/evaluate.py --json /tmp/results.json --fail-under-f1 0.92 --fail-under-gaps 1.0
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t dpdpscan .
+      - name: Smoke test the API and the scanner
+        run: |
+          docker run -d -p 8000:8000 --name api dpdpscan
+          for i in $(seq 1 30); do curl -fs localhost:8000/health && break; sleep 1; done
+          curl -fs -F "files=@data/demo/files/logs/app.log" localhost:8000/scan | python -c "import json,sys; assert json.load(sys.stdin)['counts']['gap'] >= 1"
+          docker exec api python -m dpdpscan scan --db shop=sqlite:///data/demo/shop.db --path files=data/demo/files --policy data/demo/dpdp.yaml --today 2026-12-22

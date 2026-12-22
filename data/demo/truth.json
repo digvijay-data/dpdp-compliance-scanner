@@ -1,0 +1,85 @@
+{
+ "columns": {
+  "shop.customers": {
+   "full_name": "NAME",
+   "mobile": "PHONE",
+   "email": "EMAIL",
+   "dob": "DOB",
+   "gender": "GENDER",
+   "address": "ADDRESS",
+   "aadhaar_no": "AADHAAR"
+  },
+  "shop.orders": {
+   "delivery_address": "ADDRESS",
+   "upi_id": "UPI"
+  },
+  "shop.prescriptions": {
+   "diagnosis": "HEALTH",
+   "medicine": "HEALTH",
+   "doctor_name": "NAME"
+  },
+  "shop.payments": {
+   "card_no": "CARD"
+  },
+  "shop.vendors": {
+   "owner_name": "NAME",
+   "pan": "PAN",
+   "gstin": "GSTIN",
+   "bank_account_no": "BANK_ACCOUNT"
+  },
+  "shop.employees": {
+   "name": "NAME",
+   "work_email": "EMAIL",
+   "pan": "PAN",
+   "uan": "UAN",
+   "bank_ac_no": "BANK_ACCOUNT",
+   "monthly_salary": "SALARY"
+  },
+  "shop.admin_users": {
+   "password": "CREDENTIAL"
+  },
+  "files/exports/customers_march_FINAL.csv": {
+   "Name": "NAME",
+   "Contact": "PHONE",
+   "Mail": "EMAIL",
+   "UID": "AADHAAR"
+  },
+  "files/hr/payroll_nov_2026.xlsx#Nov 2026": {
+   "Employee": "NAME",
+   "PAN": "PAN",
+   "Bank A/C No": "BANK_ACCOUNT",
+   "Net Pay": "SALARY"
+  },
+  "files/integrations/payment_webhook.json#items": {
+   "customer.contact": "PHONE",
+   "customer.email": "EMAIL",
+   "vpa": "UPI",
+   "card": "CARD"
+  }
+ },
+ "gaps": [
+  "SEC-1",
+  "SEC-2",
+  "SEC-3",
+  "SEC-4",
+  "SEC-6",
+  "SEC-7",
+  "LAW-1",
+  "LAW-2",
+  "NOT-1",
+  "NOT-2",
+  "CON-1",
+  "CON-2",
+  "RET-1",
+  "ACC-1",
+  "COP-1",
+  "CHD-1",
+  "CHD-2",
+  "BRE-1",
+  "GOV-1",
+  "GOV-2"
+ ],
+ "minors": 18,
+ "withdrawn": 18,
+ "no_record": 25
+}

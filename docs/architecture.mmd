@@ -1,0 +1,34 @@
+flowchart LR
+    subgraph IN["Sources, read only"]
+        A1["Databases<br/>PostgreSQL · MySQL · SQLite"]
+        A2["Files<br/>CSV · Excel · JSON · Parquet · logs · zip"]
+        A3["Documents<br/>PDF · Word · email · scans (OCR)"]
+    end
+    subgraph DET["Detect"]
+        B1["Text detector<br/>pattern + check digit + nearby words"]
+        B2["Column classifier<br/>name + values + share that pass"]
+        B3["Name model<br/>character n-grams"]
+    end
+    subgraph INV["Inventory"]
+        C1["Data map<br/>masked samples only"]
+        C2["People index<br/>HMAC fingerprints, in memory"]
+        C3["Row facts<br/>minors · withdrawn consent · old rows"]
+    end
+    M["dpdp.yaml<br/>purposes · notice · contracts · breach plan"]
+    R["26 gap rules<br/>Act sections + Rules"]
+    subgraph OUT["Outputs"]
+        D1["Gap report<br/>HTML · Excel · JSON"]
+        D2["Fixes<br/>SQL · redacted copies · draft notice"]
+        D3["Person lookup<br/>access and erasure plan"]
+    end
+    A1 --> B2
+    A2 --> B2 & B1
+    A3 --> B1
+    B3 --> B1 & B2
+    B1 --> C1 & C2
+    B2 --> C1 & C2 & C3
+    C1 --> R
+    C3 --> R
+    M --> R
+    R --> D1 & D2
+    C2 --> D3

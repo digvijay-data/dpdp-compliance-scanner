@@ -1,0 +1,23 @@
+{
+ "precision": 1.0,
+ "recall": 0.857,
+ "f1": 0.923,
+ "tp": 18,
+ "fp": 0,
+ "fn": 3,
+ "columns": 43,
+ "errors": {
+  "inst.faculty.c1": [
+   "NAME",
+   null
+  ],
+  "inst.access_log.lng": [
+   "GEO",
+   null
+  ],
+  "inst.stu_master.stuNm": [
+   "NAME",
+   null
+  ]
+ }
+}

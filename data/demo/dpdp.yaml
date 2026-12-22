@@ -1,0 +1,80 @@
+organisation:
+  name: SwasthCart Retail Pvt Ltd
+  kind: ecommerce
+  registered_users: 240000
+notice:
+  url: https://swasthcart.example/privacy
+  items:
+  - NAME
+  - PHONE
+  - EMAIL
+  - DOB
+  - GENDER
+  - ADDRESS
+  standalone: false
+  withdraw_link: ''
+  rights_link: https://swasthcart.example/privacy#rights
+  complaint_info: false
+consent_log:
+  table: shop.consent_log
+  subject: customer_id
+  status: status
+  at: logged_at
+  people: shop.customers
+systems:
+- match: shop.customers
+  purpose: Orders and delivery
+  basis: consent
+  needs:
+  - NAME
+  - PHONE
+  - EMAIL
+  - ADDRESS
+  - DOB
+  retention_days: 1095
+  date_column: last_active
+  owner: Customer team
+- match: shop.orders
+  purpose: Orders and delivery
+  basis: consent
+  needs:
+  - ADDRESS
+  - UPI
+  owner: Customer team
+- match: shop.support_tickets
+  purpose: Customer support
+  basis: consent
+  owner: Support
+- match: shop.employees
+  purpose: Payroll
+  basis: employment
+  owner: HR
+- match: files/logs/*
+  purpose: Debugging and security
+  basis: consent
+  owner: Engineering
+processors:
+- name: Pigeon Couriers
+  service: delivery
+  contract: true
+  security_clause: false
+- name: MailMitra
+  service: marketing email
+  contract: false
+  region: SG
+- name: Hosting
+  service: servers
+  contract: true
+  security_clause: true
+security:
+  access_control: true
+  log_monitoring: true
+  log_retention_days: 90
+  backups: true
+breach:
+  plan: false
+rights:
+  access: true
+  correction: true
+  erasure: false
+  grievance_days: 60
