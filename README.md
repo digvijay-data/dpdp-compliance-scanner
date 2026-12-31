@@ -26,7 +26,8 @@ The customer table is the easy part. The data also sits in a CSV someone exporte
 | **3. Map** | One row per store, field and data type: how many values, how they are protected, for what purpose and on what lawful basis. |
 | **4. Check** | 26 rules compare the scan and a short manifest (`dpdp.yaml`) with the Act and Rules. Each result is a gap, a pass, or "needs evidence". |
 | **5. Fix** | SQL for masked views and retention, redacted copies of files, a logging filter, and a draft itemised privacy notice. |
-| **6. Answer requests** | Give a phone number or email and get every record about that person across all systems, plus a draft erasure plan. |
+| **6. Answer requests** | Give a phone number or email and get every record about that person across all systems, plus a draft erasure plan. If a store could not be read in full, the answer says it is incomplete. |
+| **7. Keep watch** | Compare with the last scan: new stores, new unprotected data, new gaps, and what has been fixed. |
 
 ### What makes the detection work
 
@@ -113,6 +114,7 @@ wrote report.html, report.json, data_map.xlsx, draft_notice.md to out
 | Command | What it does |
 |---|---|
 | `scan --fail-on high` | Exits with an error if there is a high or critical gap, for use in CI |
+| `scan --since last/report.json` | Lists what changed since an earlier scan. Add `--fail-on-new` in a nightly job to hear only about new problems |
 | `person --id 9876543210 --sql` | Lists every record about one person and drafts the erasure SQL (add the same `--db` and `--path` options) |
 | `redact ./exports --out ./clean` | Writes masked copies of CSV, Excel, JSON, Word, log and text files |
 | `notice` | Prints a draft itemised privacy notice |
@@ -185,11 +187,11 @@ python data/generate.py --out /tmp/fixed --seed 7 --fixed  # the same company af
 
 ```bash
 pip install -r requirements-dev.txt
-pytest -q                  # 64 tests; the PostgreSQL one needs DPDPSCAN_TEST_PG
+pytest -q                  # 71 tests; those for PostgreSQL and MySQL need DPDPSCAN_TEST_PG and DPDPSCAN_TEST_MYSQL
 python eval/evaluate.py    # accuracy tables above
 ```
 
-The tests also check that no raw value from the database appears in any report, and that the generated masking and erasure SQL runs. CI runs everything on Python 3.12 and 3.13 with a real PostgreSQL, and fails if accuracy drops.
+The tests also check that no raw value from the database appears in any report, and that the generated masking and erasure SQL runs. CI runs everything on Python 3.12 and 3.13 with a real PostgreSQL and MySQL, and fails if accuracy drops.
 
 ## Tech stack
 
@@ -201,7 +203,7 @@ Python, SQLAlchemy, Pydantic, pdfplumber, python-docx, openpyxl, Tesseract OCR, 
 dpdpscan/
   checks.py  detect.py  names.py  columns.py   detection
   sources/                                     database and file connectors
-  scanner.py  people.py  facts.py              inventory, person lookup, row-level facts
+  scanner.py  people.py  facts.py  diff.py     inventory, person lookup, row-level facts, changes
   law.yaml  policy.py  rules.py                references, manifest, 26 gap rules
   fixes.py  report.py  cli.py                  SQL, redaction, reports, command line
 api/  app/                                     REST API and dashboard
@@ -214,8 +216,7 @@ On [share.streamlit.io](https://share.streamlit.io), choose New app, pick this r
 
 ## Limitations
 
-- MySQL uses the same code path as the other databases but has not been tested against a live server.
-- Rows are read into memory, 50,000 per table by default, and counts for larger tables are scaled up from those rows. A 50,000-row table with a free-text column takes about 12 seconds.
+- Rows are read into memory. A scan reads up to 50,000 per table, the oldest and the newest, and scales the counts up. The report lists tables read in part. `person` reads up to a million rows per table. A 50,000-row table with a free-text column takes about 12 seconds.
 - Names written in Hindi or other Indic scripts, handwriting, and PDF redaction are not supported.
 - Purposes, contracts and plans are taken from the manifest as declared. The tool does not verify them.
 

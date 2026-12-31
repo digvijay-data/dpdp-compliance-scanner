@@ -6,13 +6,16 @@ from datetime import date
 import pytest
 from pydantic import ValidationError
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 
 from data.synth import Synth
 from dpdpscan.cli import main
 from dpdpscan.detect import detect
-from dpdpscan.fixes import redact_file
+from dpdpscan.fixes import erasure_plan, redact_file
 from dpdpscan.models import Table, Unit
+from dpdpscan.people import find_person
 from dpdpscan.policy import Policy
+from dpdpscan.report import to_html
 from dpdpscan.rules import GAP, NA, PASS, UNKNOWN
 from dpdpscan.runner import gather, run
 from dpdpscan.sources.files import read_bytes, read_path, repair_ocr
@@ -162,6 +165,112 @@ def test_postgres(company):
         c.execute(text(view))
         assert c.execute(text('SELECT aadhaar FROM "Leads_masked" LIMIT 1')).scalar_one().startswith("XXXX")
         c.rollback()
+
+
+@pytest.mark.skipif(not os.environ.get("DPDPSCAN_TEST_MYSQL"), reason="set DPDPSCAN_TEST_MYSQL to a scratch MySQL URL")
+def test_mysql():
+    url = os.environ["DPDPSCAN_TEST_MYSQL"]
+    eng, phones = create_engine(url), [s.phone() for _ in range(20)]
+    with eng.begin() as c:
+        for t in ("orders", "customers"):
+            c.execute(text(f"DROP TABLE IF EXISTS {t}"))
+        c.execute(text("CREATE TABLE customers (id INT AUTO_INCREMENT PRIMARY KEY, mobile VARCHAR(20), aadhaar CHAR(12), dob DATE)"))
+        c.execute(text("CREATE TABLE orders (id INT AUTO_INCREMENT PRIMARY KEY, customer_id INT, FOREIGN KEY (customer_id) REFERENCES customers(id))"))
+        for i, p in enumerate(phones, 1):
+            c.execute(text("INSERT INTO customers (mobile, aadhaar, dob) VALUES (:m, :a, '2012-01-01')"), {"m": p, "a": s.aadhaar()})
+            c.execute(text("INSERT INTO orders (customer_id) VALUES (:i)"), {"i": i})
+    r = run(gather([f"my={url}"], []), None, TODAY)
+    base = r.inventory.assets[0].id.rsplit(".", 1)[0]
+    assert {("mobile", "PHONE"), ("aadhaar", "AADHAAR"), ("dob", "DOB")} <= {(f.field, f.type) for f in r.inventory.findings if f.asset == f"{base}.customers"}
+    fp = find_person(r.scanner, r.inventory, [phones[4]])
+    assert {k: v[0][0] for k, v in fp.by_asset.items()} == {f"{base}.customers": "id=5", f"{base}.orders": "id=5"}
+    plan = erasure_plan(fp.by_asset, {x.id: x.kind for x in r.inventory.assets}, r.dialects)
+    with eng.begin() as c:
+        c.execute(text(next(x.code for x in r.results if x.id == "SEC-1").replace("CREATE VIEW", "CREATE OR REPLACE VIEW")))
+        assert c.execute(text("SELECT aadhaar FROM customers_masked LIMIT 1")).scalar_one().startswith("XXXX")
+        c.execute(text("DROP VIEW customers_masked"))
+        for line in plan.splitlines():
+            if line.startswith("DELETE"):
+                c.execute(text(line))
+        assert c.execute(text("SELECT count(*), sum(id = 5) FROM customers")).one() == (19, 0)
+
+
+def _big_shop(path, n=300):
+    eng = create_engine(f"sqlite:///{path}")
+    rows = [{"id": f"{i:04d}", "m": s.phone()} for i in range(n)]
+    with eng.begin() as c:
+        c.execute(text("CREATE TABLE customers (id TEXT PRIMARY KEY, mobile TEXT)"))
+        c.execute(text("INSERT INTO customers VALUES (:id, :m)"), rows)
+    return rows
+
+
+def test_a_person_is_searched_in_every_row_or_the_answer_says_so(tmp_path, capsys):
+    rows = _big_shop(tmp_path / "shop.db")
+    args = ["person", "--db", f"shop=sqlite:///{tmp_path}/shop.db", "--id", rows[150]["m"]]
+    assert main(args) == 0 and "id=0150" in capsys.readouterr().out
+    assert main([*args, "--max-rows", "50"]) == 2
+    got = capsys.readouterr()
+    assert "50 of 300 rows read" in got.out and "INCOMPLETE" in got.err
+
+
+def test_large_tables_are_read_from_both_ends(tmp_path):
+    _big_shop(tmp_path / "shop.db")
+    (u,) = gather([f"shop=sqlite:///{tmp_path}/shop.db"], [], 50)
+    assert u.table.columns["id"][0] == "0000" and u.table.columns["id"][-1] == "0299" and u.table.rows == 50
+    r = run([u], None, TODAY)
+    assert r.inventory.partly_read() == {"shop.customers": (50, 300)} and "Read in part" in to_html(r)
+
+
+def test_erasure_does_not_confuse_0042_with_42(tmp_path):
+    eng = create_engine("sqlite://")
+    sql = erasure_plan({"shop.customers": [("id=0042", "given identifier")]}, {"shop.customers": "database"}, {"shop.customers": "sqlite"})
+    with eng.begin() as c:
+        c.execute(text("CREATE TABLE customers (id TEXT PRIMARY KEY)"))
+        c.execute(text("INSERT INTO customers VALUES ('42'), ('0042')"))
+        c.execute(text(next(x for x in sql.splitlines() if x.startswith("DELETE"))))
+        assert c.execute(text("SELECT id FROM customers")).scalars().all() == ["42"]
+
+
+def test_half_a_consent_log_is_not_judged():
+    log = Table("consents", {"cid": ["1"], "status": ["withdrawn"]}, total_rows=9)
+    people = Table("customers", {"cid": ["1"], "mobile": [s.phone()]})
+    st = status({"consent_log": {"table": "db.consents", "people": "db.customers", "subject": "cid", "status": "status", "withdrawn": "withdrawn"}},
+                [Unit("db.consents", "db", "database", log), Unit("db.customers", "db", "database", people)])
+    assert st["CON-1"] == st["CON-2"] == UNKNOWN
+
+
+@pytest.mark.skipif(not os.environ.get("DPDPSCAN_TEST_PG"), reason="set DPDPSCAN_TEST_PG to a scratch PostgreSQL URL")
+def test_a_table_without_permission_is_reported_and_the_rest_is_scanned():
+    eng = create_engine(os.environ["DPDPSCAN_TEST_PG"])
+    with eng.begin() as c:
+        c.execute(text("DROP TABLE IF EXISTS a_payroll, leads"))
+        c.execute(text("DROP ROLE IF EXISTS dpdp_reader"))
+        c.execute(text("CREATE TABLE a_payroll (id int PRIMARY KEY)"))
+        c.execute(text("CREATE TABLE leads (id serial PRIMARY KEY, mobile text)"))
+        for _ in range(5):
+            c.execute(text("INSERT INTO leads (mobile) VALUES (:m)"), {"m": s.phone()})
+        c.execute(text("CREATE ROLE dpdp_reader LOGIN PASSWORD 'reader'"))
+        c.execute(text("GRANT SELECT ON leads TO dpdp_reader"))
+    url = make_url(os.environ["DPDPSCAN_TEST_PG"]).set(username="dpdp_reader", password="reader").render_as_string(hide_password=False)
+    units = {u.asset_id: u for u in gather([f"crm={url}"], [])}
+    assert "permission denied" in units["crm.a_payroll"].meta["error"] and units["crm.leads"].table.rows == 5
+
+
+def test_since_lists_what_is_new_and_what_is_fixed(tmp_path, capsys):
+    folder, out = tmp_path / "files", tmp_path / "out"
+    folder.mkdir()
+    (folder / "app.log").write_text(f"login ok mobile {s.phone()}\n")
+    args = ["scan", "--path", f"files={folder}", "--out", str(out)]
+    assert main(args) == 0
+    old = tmp_path / "old.json"
+    old.write_bytes((out / "report.json").read_bytes())
+    assert main([*args, "--since", str(old), "--fail-on-new"]) == 0 and "Nothing changed" in capsys.readouterr().out
+    (folder / "app.log").write_text("login ok\n")
+    (folder / "export.csv").write_text("name,aadhaar\n" + "".join(f"{s.name()},{s.aadhaar()}\n" for _ in range(8)))
+    assert main([*args, "--since", str(old), "--fail-on-new"]) == 1
+    text_ = capsys.readouterr().out
+    assert "new store    files/export.csv" in text_ and "fixed        SEC-2" in text_ and "gone         files/app.log" in text_
+    assert "What changed" in (out / "report.html").read_text()
 
 
 def test_detect_is_stable_on_large_text():

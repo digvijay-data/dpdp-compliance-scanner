@@ -287,7 +287,7 @@ def consent_records(c: Ctx):
 def withdrawn(c: Ctx):
     f = c.inv.facts.get("consent")
     if not f or "error" in f:
-        return UNKNOWN, "Needs a readable consent log", {"fix": "Configure consent_log in dpdp.yaml."}
+        return UNKNOWN, f["error"] if f else "Needs a readable consent log", {"fix": "Configure consent_log in dpdp.yaml."}
     if f["withdrawn_but_held"]:
         return GAP, f"{f['withdrawn_but_held']:,} people withdrew consent and their data is still held", {
             "assets": [f["people_table"]], "evidence": [f"Latest status in {f['log_table']} is withdrawn, row still in {f['people_table']}"],
@@ -305,7 +305,7 @@ def retention(c: Ctx):
     if old:
         a, f = max(old.items(), key=lambda kv: kv[1]["count"])
         return GAP, f"{_n(sum(f['count'] for f in old.values()), 'row')} are older than the retention period you set", {
-            "assets": sorted(old), "evidence": [f"{k}: {v['count']:,} of {v['rows']:,} rows before {v['cutoff']}, oldest {v['oldest']}" for k, v in old.items()],
+            "assets": sorted(old), "evidence": [f"{k}: {v['count']:,} of {v['rows']:,} rows{' read' if v['total'] > v['rows'] else ''} before {v['cutoff']}, oldest {v['oldest']}" for k, v in old.items()],
             "fix": "Schedule erasure. Third Schedule classes must warn the person at least 48 hours before.",
             "code": retention_sql(a, f["date_column"], f["cutoff"], c.meta[a].get("dialect", "postgresql"))}
     if undeclared:

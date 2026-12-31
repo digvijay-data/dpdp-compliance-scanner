@@ -76,6 +76,10 @@ class Inventory:
     started: str = ""
     seconds: float = 0.0
 
+    def partly_read(self) -> dict[str, tuple[int, int]]:
+        """Tables with more rows than were read: name -> (rows read, rows in the table)."""
+        return {a.id: (a.meta["rows_read"], a.rows) for a in self.assets if a.meta.get("rows_read", a.rows) < a.rows}
+
     def types_in(self, asset: str) -> set[str]:
         return {f.type for f in self.findings if f.asset == asset}
 

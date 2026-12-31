@@ -10,6 +10,7 @@ from jinja2 import Environment
 
 from . import law
 from .catalog import RISK_ORDER, TYPES, label
+from .diff import changes_text
 from .rules import GAP, NA, PASS, UNKNOWN
 from .runner import Run
 
@@ -113,6 +114,7 @@ pre{background:#f5f7f9;padding:10px 12px;border-radius:6px;overflow:auto;font-si
 td,th{border-bottom:1px solid #e5e8ec;padding:6px 8px;text-align:left;vertical-align:top}ul{margin:6px 0;padding-left:20px}.wrap{overflow-x:auto}
 </style></head><body><h1>DPDP gap report</h1><div class="sub">{{ org }} · as of {{ today }} · {{ days_text }}</div>
 <div class="tiles">{% for v, l in tiles %}<div class="tile"><b>{{ v }}</b>{{ l }}</div>{% endfor %}</div>
+{% if diff %}<h2>What changed</h2><pre>{{ diff }}</pre>{% endif %}
 <h2>Gaps</h2>{% for r in gaps %}<div class="gap"><h3>{{ r.title }}</h3><span class="tag {{ r.severity }}">{{ r.severity }}</span>
 <span class="tag">{{ r.id }}</span><span class="tag">{{ r.refs|join(", ") }}</span><p>{{ r.summary }}.</p>
 {% if r.evidence %}<ul>{% for e in r.evidence %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}<p><b>Fix.</b> {{ r.fix }}</p>
@@ -121,6 +123,7 @@ td,th{border-bottom:1px solid #e5e8ec;padding:6px 8px;text-align:left;vertical-a
 <h2>Passed</h2><ul>{% for r in passed %}<li><b>{{ r.title }}</b>: {{ r.summary }}.</li>{% endfor %}</ul>
 <h2>Data map</h2><div class="wrap"><table><tr><th>Store</th><th>Field</th><th>Data</th><th>Values</th><th>Protection</th><th>Sample</th></tr>
 {% for d in map %}<tr><td>{{ d.Store }}</td><td>{{ d.Field }}</td><td>{{ d.Data }}</td><td>{{ d.Values }}</td><td>{{ d.Protection }}</td><td>{{ d["Masked sample"] }}</td></tr>{% endfor %}</table></div>
+{% if partial %}<h2>Read in part</h2><ul>{% for a, (n, total) in partial.items() %}<li>{{ a }}: {{ "{:,}".format(n) }} of {{ "{:,}".format(total) }} rows, the oldest and the newest</li>{% endfor %}</ul>{% endif %}
 {% if errors %}<h2>Not scanned</h2><ul>{% for a in errors %}<li>{{ a.id }}: {{ a.error }}</li>{% endfor %}</ul>{% endif %}
 <h2>Law cited</h2><ul>{% for ref, text in cites %}<li><b>{{ ref }}</b> {{ text }}</li>{% endfor %}</ul>
 <p class="sub">Sources, checked {{ verified }}: <a href="{{ act.source }}">{{ act.name }}</a>; <a href="{{ rules.source }}">{{ rules.name }}</a>.
@@ -133,12 +136,12 @@ def days_text(run: Run) -> str:
     return f"{d} days until the main obligations apply ({when})" if d > 0 else f"main obligations in force since {when}"
 
 
-def to_html(run: Run) -> str:
+def to_html(run: Run, diff: dict | None = None) -> str:
     env = Environment(autoescape=True)
     c = run.counts()
     refs = sorted({x for r in run.results if r.status in (GAP, UNKNOWN) for x in r.refs}, key=list(law.law()["provisions"]).index)
     return env.from_string(_HTML).render(
-        org=run.policy.organisation.name, today=run.today, days_text=days_text(run), map=data_map(run),
+        diff=changes_text(diff) if diff else "", partial=run.inventory.partly_read(), org=run.policy.organisation.name, today=run.today, days_text=days_text(run), map=data_map(run),
         tiles=[(c[GAP], "gaps"), (c[UNKNOWN], "need evidence"), (c[PASS], "passed"), (c[NA], "not applicable"),
                (len(run.inventory.pii_assets()), "stores with personal data")],
         gaps=[r for r in run.results if r.status == GAP], unknown=[r for r in run.results if r.status == UNKNOWN],

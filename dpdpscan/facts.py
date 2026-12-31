@@ -28,7 +28,7 @@ def collect(units: list[Unit], policy: Policy, inv: Inventory, today: date) -> N
         cutoff = today - timedelta(days=p.retention_days)
         days = [_day(v) for v in u.table.columns[p.date_column]]
         old = [d for d in days if d and d < cutoff]
-        stale[aid] = {"count": len(old), "rows": u.table.rows, "cutoff": cutoff.isoformat(), "oldest": min(old).isoformat() if old else None,
+        stale[aid] = {"count": len(old), "rows": u.table.rows, "total": u.table.total_rows or u.table.rows, "cutoff": cutoff.isoformat(), "oldest": min(old).isoformat() if old else None,
                       "date_column": p.date_column}
     inv.facts["retention"] = stale
 
@@ -39,6 +39,10 @@ def collect(units: list[Unit], policy: Policy, inv: Inventory, today: date) -> N
     need = [x for x in (c.subject, c.status) if log and x not in log.table.columns]
     if not log or not people or need or c.subject not in people.table.columns:
         inv.facts["consent"] = {"error": f"could not read consent log {c.table} against {c.people}"}
+        return
+    partial = [t.asset_id for t in (log, people) if (t.table.total_rows or 0) > t.table.rows]
+    if partial:  # half a consent log would report people as withdrawn who agreed again later
+        inv.facts["consent"] = {"error": f"{' and '.join(partial)} only read in part, scan again with a higher --max-rows"}
         return
     rows = list(zip(log.table.columns[c.subject], log.table.columns[c.status],
                     log.table.columns.get(c.at) or range(log.table.rows)))

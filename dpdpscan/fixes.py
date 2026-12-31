@@ -65,7 +65,8 @@ def erasure_plan(by_asset: dict[str, list[tuple[str, str]]], kinds: dict[str, st
             d = dialects.get(asset, "postgresql")
             pairs = [r.split("=", 1) for r, _ in refs if "=" in r]
             if pairs:
-                vals = ", ".join("'" + v.replace("'", "''") + "'" if not v.isdigit() else v for _, v in pairs)
+                # always quoted: databases convert '42' for a number column, but a bare 0042 would match another person's '42'
+                vals = ", ".join("'" + v.replace("'", "''") + "'" for _, v in pairs)
                 out.append(f"DELETE FROM {table_name(asset, d)} WHERE {q(pairs[0][0], d)} IN ({vals});")
             else:
                 manual.append(f"-- {asset}: no primary key, delete {len(refs)} matching row(s) by hand")
@@ -122,7 +123,14 @@ def redact_column(name: str, values: list, style: str = "mask") -> list:
     whole = next((r for r in classify(name, values) if not r.embedded and r.protection == "plain"), None)
     if whole:
         return [v if v in (None, "") else f"[{label(whole.type).upper()}]" if style == "tag" else mask(whole.type, str(v)) for v in values]
-    return [redact(v, style=style) if isinstance(v, str) else v for v in values]
+    return [_redact_value(v, style) for v in values]
+
+
+def _redact_value(v, style: str):
+    if isinstance(v, int) and not isinstance(v, bool):  # a phone number stored as a number
+        new = redact(str(v), style=style)
+        return v if new == str(v) else new
+    return redact(v, style=style) if isinstance(v, str) else v
 
 
 def _redact_json(obj, key: str, style: str):
